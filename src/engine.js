@@ -7,7 +7,7 @@ import { PLAYERS } from './song.js';
 
 const AHEAD = 1.6;      // seconds of music scheduled in advance (background tabs only wake once a second)
 // How loud each drum is, and where it stands. Cymbals and brushes sit well under the band: they are heard through it, not over it.
-const DRUMS = { kick: { gain: 0.5 }, snare: { gain: 0.5, pan: 0.12 }, stomp: { gain: 0.6 }, crack: { gain: 0.5, pan: 0.08 }, hat: { gain: 0.18, pan: 0.34 }, foot: { gain: 0.15, pan: 0.34 }, ride: { gain: 0.18, pan: -0.3 }, crash: { gain: 0.18, pan: -0.38 }, tom: { gain: 0.6, pan: -0.2 }, rim: { gain: 0.34, pan: 0.12 }, tap: { gain: 0.225, pan: 0.1 }, swish: { gain: 0.18, pan: 0.16 }, sticks: { gain: 0.35 } };
+const DRUMS = { kick: { gain: 0.5 }, snare: { gain: 0.5, pan: 0.12 }, stomp: { gain: 0.6 }, crack: { gain: 0.5, pan: 0.08 }, hat: { gain: 0.18, pan: 0.34 }, tamb: { gain: 0.25, pan: 0.3 }, foot: { gain: 0.15, pan: 0.34 }, ride: { gain: 0.18, pan: -0.3 }, crash: { gain: 0.18, pan: -0.38 }, tom: { gain: 0.6, pan: -0.2 }, rim: { gain: 0.34, pan: 0.12 }, tap: { gain: 0.225, pan: 0.1 }, swish: { gain: 0.18, pan: 0.16 }, sticks: { gain: 0.35 } };
 const RELEASE = { keys: 0.06, bass: 0.045, sax: 0.03, drums: 0.012 };   // how quickly a note stops once let go
 
 // The audience stays behind the music: people talk until the band starts, then listen.

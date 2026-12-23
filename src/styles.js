@@ -43,6 +43,11 @@ const SOLO = [
 /** Rock: straight eighths, a hard backbeat on two and four, and a kick that lands with the riff. */
 const STOMPS = [[0, 1.5, 2], [0, 0.5, 2.5]];
 const rock = (k, soft) => ({ bar = 0 }) => [...eighths.map((t) => ({ t, dur: 0.25, k, vel: (t % 1 ? 0.38 : 0.7) * soft })), ...hits('crack', [1, 3], 0.92), ...hits('stomp', STOMPS[bar % 2], 0.85)];
+/** Soul: the same backbeat, but round and unhurried, with the kick answering the bass. The tambourine sits on the hi-hat and leans on two and four. */
+const SOULKICK = [[0, 1.5, 2.5], [0, 2, 2.5]];
+const soul = (time) => ({ bar = 0 }) => [...time, ...hits('crack', [1, 3], 0.66), ...hits('stomp', SOULKICK[bar % 2], 0.6)];
+const softhat = eighths.map((t) => ({ t, dur: 0.25, k: 'hat', vel: t % 1 ? 0.46 : 0.78 }));
+const shake = eighths.map((t) => ({ t, dur: 0.25, k: 'tamb', vel: t % 1 ? 0.36 : t % 2 ? 0.85 : 0.5 }));
 const ROCKSOLO = [
   [...hits('stomp', [0, 1, 2, 3], 0.7), ...hits('crack', [0.5, 1.5], 0.8), ...hits('tom', [1, 1.25, 2, 2.25, 2.5], 0.8), ...hits('crack', [3, 3.25, 3.5, 3.75], 0.7)],
   [...hits('tom', [0, 0.25, 0.75, 1, 1.5, 1.75], 0.85), ...hits('stomp', [0.5, 1.25, 2, 3.5], 0.8), ...hits('crack', [2.5, 3], 0.92), ...hits('crack', [2.75, 3.25], 0.35)],
@@ -105,6 +110,10 @@ export const STYLES = {
     throw: () => [...hits('stomp', [0, 1, 2, 3], 0.95), ...hits('crack', [0, 1, 2], 0.9), ...hits('crash', [3], 0.75)],
     rocksolo: ({ bar = 0 }) => ROCKSOLO[bar % 3],
     rockend: () => [...hits('stomp', [0], 0.95), ...hits('crash', [0], 0.8)],
+    soul: soul(softhat),
+    soultamb: soul(shake),
+    heartbeat: () => [...hits('stomp', [0, 1.5, 2], 0.52), ...hits('crack', [3], 0.55), ...hits('foot', [1, 3], 0.7)],
+    soulfill: (bar) => [...soul(softhat)(bar).filter((n) => n.t < 2), ...hits('stomp', [2], 0.7), ...hits('tom', [2, 2.5], 0.6), ...hits('crack', [3, 3.25, 3.5], 0.68)],
     sticks: () => hits('sticks', [0, 1, 2, 3]),
     end: () => [...hits('crash', [0], 0.6), ...hits('ride', [0], 0.8), ...hits('kick', [0], 0.7)],
     ring: () => letRing(),
@@ -138,6 +147,8 @@ export const STYLES = {
     latin: ({ at }) => { const a = at(0), b = at(2), five = above(a.low + 1, a.fifth); return [{ t: 0, dur: 1.4, m: a.low }, { t: 1.5, dur: 0.45, m: five, vel: 0.75 }, { t: 2, dur: 1.4, m: a === b ? five : b.low, vel: 0.9 }, { t: 3.5, dur: 0.45, m: at(4).low, vel: 0.7 }]; },
     riff: ({ at, bar = 0 }) => riff(bar, at(0).low, 0.95),
     drive: ({ at }) => eighths.map((t) => { const now = at(t), next = at(4); return { t, dur: 0.44, m: t === 3.5 && next !== now && next.low !== now.low ? next.low + (next.low > BASS_LOW + 1 ? -2 : 2) : now.low, vel: t % 1 ? 0.78 : 0.92 }; }),
+    // Sings under the singer: root, a push, up to the fifth, and on to the next chord by one of this chord's own notes.
+    soul: ({ at, luck }) => { const c = at(0), five = above(c.low + 1, c.fifth), goal = at(4).low, top = pass(c, five + 2, [c.low, five]); return [{ t: 0, dur: 1.35, m: c.low, vel: 0.84 }, { t: 1.5, dur: 0.42, m: c.low, vel: 0.62 }, { t: 2, dur: 0.9, m: five, vel: 0.78 }, { t: 3, dur: 0.45, m: luck(20) > 0.5 ? top : five, vel: 0.76 }, { t: 3.5, dur: 0.45, m: pass(c, goal, [goal, five]), vel: 0.7 }]; },
     throw: ({ at }) => THROW.map(([t, dur]) => ({ t, dur, m: at(t).low, vel: 0.95 })),
     long: ({ at }) => (at(0) === at(2) ? [{ t: 0, dur: 3.8, m: at(0).low, vel: 0.85 }] : [{ t: 0, dur: 1.9, m: at(0).low, vel: 0.85 }, { t: 2, dur: 1.9, m: at(2).low, vel: 0.8 }]),
     end: ({ at }) => [{ t: 0, dur: 3.8, m: at(0).low }],
@@ -167,6 +178,8 @@ export const STYLES = {
     riff: ({ at, bar = 0 }) => [0, 12].flatMap((up) => riff(bar, above(48, at(0).root) + up, up ? 0.62 : 0.7, { hand: up ? 'right' : 'left', ...DRY })),
     lowriff: ({ at, bar = 0 }) => [...riff(bar, above(48, at(0).root), 0.6, { hand: 'left', ...DRY }), ...[1, 3].flatMap((t) => press(at(t).hand, t, 0.3, 0.46, 'right', DRY))],
     drive: ({ at }) => [...[0, 2].flatMap((t) => press(power(at(t)), t, 1.85, 0.54, 'left')), ...eighths.flatMap((t) => press(at(t).hand, t, 0.4, t % 1 ? 0.38 : 0.5, 'right', DRY))],
+    pound: ({ at }) => [...[0, 2].flatMap((t) => press(power(at(t)), t, 1.85, 0.56, 'left')), ...[0, 1, 2, 3].flatMap((t) => press(at(t).hand, t, 0.75, t % 2 ? 0.52 : 0.46, 'right', DRY)), ...press(at(3.5).hand, 3.5, 0.4, 0.34, 'right', DRY)],
+    chank: ({ at, luck }) => [...press(power(at(0)), 0, luck(3) > 0.5 ? 1.4 : 0.8, 0.5, 'left', DRY), ...[1, 3].flatMap((t) => press(at(t).hand, t, 0.32, 0.54, 'right', DRY)), ...(luck(4) > 0.55 ? press(power(at(2.5)), 2.5, 0.4, 0.4, 'left', DRY) : [])],
     boogie: ({ at }) => eighths.flatMap((t) => { const c = at(t), root = above(48, c.root); return press([root, root + (Math.floor(t) % 2 ? 9 : 7)], t, 0.42, t % 1 ? 0.42 : 0.52, 'left', DRY); }),
     throw: ({ at }) => THROW.flatMap(([t, dur]) => [...press(power(at(t)), t, dur, 0.74, 'left', DRY), ...press(at(t).hand, t, dur, 0.68, 'right', DRY)]),
     rockend: ({ at }) => [...press(power(at(0)), 0, 8.4, 0.72, 'left'), ...press(at(0).hand, 0, 8.4, 0.64, 'right')],

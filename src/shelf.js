@@ -6,9 +6,10 @@ import letter from '../songs/unsent-letter.js';
 import boats from '../songs/paper-boats.js';
 import kite from '../songs/kite-weather.js';
 import rock from '../songs/rock-paper-scissors.js';
+import torn from '../songs/torn-in-two.js';
 
 // Each name is also the song's public address (/paper-boats), so do not change it later.
-export const SONGS = { 'ink-after-midnight': ink, 'scissors-and-glue': scissors, 'unsent-letter': letter, 'paper-boats': boats, 'kite-weather': kite, 'rock-paper-scissors': rock };
+export const SONGS = { 'ink-after-midnight': ink, 'scissors-and-glue': scissors, 'unsent-letter': letter, 'paper-boats': boats, 'kite-weather': kite, 'rock-paper-scissors': rock, 'torn-in-two': torn };
 
 const KEY = 'the-band-song';
 /** The song that was on stage last time, or the first one. */

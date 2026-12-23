@@ -108,3 +108,11 @@ test('the rock song stays straight, hits two and four, and everybody throws toge
   for (const who of ['bass', 'sax', 'keys']) assert.deepEqual([...new Set(inside(who, from, verse.end))], [0, 1, 2, 3], `${who} misses the game`);
   for (const beat of [0, 1, 2, 3]) { const hits = Object.values(parts).flat().filter((n) => n.score === from + beat).map((n) => n.t); assert.ok((Math.max(...hits) - Math.min(...hits)) * spb < 0.06, 'the hits are ragged'); }
 });
+
+test('the soul singer lands behind the beat, and the band does not wait', () => {
+  const { sections, parts, spb } = arrange(SONGS['torn-in-two']), late = (list) => list.reduce((sum, n) => sum + (n.t - n.score) * spb, 0) / list.length;
+  assert.ok(late(parts.sax) > 0.035 && late(parts.sax) < 0.06, `the sax is ${late(parts.sax).toFixed(3)} s late`);
+  assert.ok(Math.abs(late(parts.drums)) < 0.005);
+  const verse = sections.find((s) => s.id === 'verse'), low = parts.sax.filter((n) => n.score >= verse.start && n.score < verse.end);
+  assert.ok(Math.max(...low.map((n) => n.m)) <= 68, 'the verse is sung low');
+});

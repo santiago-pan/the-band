@@ -20,6 +20,7 @@ All original, written for this quartet. Click a picture to hear the song.
 | [<img src="share/paper-boats.jpg" width="220" alt="Poster for Paper Boats">](https://theband.pancarneiro.com/paper-boats) | **Paper Boats** | Bossa nova in D |
 | [<img src="share/kite-weather.jpg" width="220" alt="Poster for Kite Weather">](https://theband.pancarneiro.com/kite-weather) | **Kite Weather** | Jazz waltz in G |
 | [<img src="share/rock-paper-scissors.jpg" width="220" alt="Poster for Rock Paper Scissors">](https://theband.pancarneiro.com/rock-paper-scissors) | **Rock Paper Scissors** | Rock in E minor |
+| [<img src="share/torn-in-two.jpg" width="220" alt="Poster for Torn in Two">](https://theband.pancarneiro.com/torn-in-two) | **Torn in Two** | Soul in C minor |
 
 ## Things to try
 

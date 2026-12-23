@@ -255,6 +255,17 @@ const drums = {
     });
     return finish(ch, 0.85);
   },
+  /** A tambourine: five pairs of little brass plates that never land together, then rattle once more. */
+  tamb(force) {
+    const ch = pair(0.4);
+    for (let i = 0; i < 5; i++) {
+      const at = Math.floor(between(0, 0.009) * SR), again = at + Math.floor(between(0.028, 0.045) * SR), base = between(3300, 5200);
+      const plates = [1, 1.37, 1.83, 2.29].map((k, n) => [base * k * between(0.98, 1.02), [0.7, 1, 0.6, 0.3][n] * between(0.6, 1.2)]);
+      both(ch, (c) => { for (const [f, a] of plates) { ringing(c.subarray(at), f, a, between(130, 190), { phase: rand() * 6.28 }); ringing(c.subarray(again), f, a * 0.3 * force, between(150, 210), { phase: rand() * 6.28 }); } });
+    }
+    both(ch, (c) => { hiss(c, 3000, 11000, { burst: 0.5 * force, quick: 0.004, tail: 0.35, slow: 0.03, rise: 0.001 }); });
+    return finish(ch, 0.6);
+  },
   /** The stick laid across the drum and tapped on the rim. */
   rim(force) {
     const ch = pair(0.3), wood = samples(0.3);

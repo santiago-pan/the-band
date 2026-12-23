@@ -113,7 +113,7 @@ export function arrange(song) {
       n.dur = off - n.t; }
     parts[who].sort((a, b) => a.t - b.t || (a.m ?? 0) - (b.m ?? 0));
   }
-  perform(parts, 60 / song.bpm, chords, BAR);
+  perform(parts, 60 / song.bpm, chords, BAR, song.behind);
   // The audience: a hand for every section marked `applause`, just as it ends, and a longer one when the last chord fades.
   const spb = 60 / song.bpm, applause = sections.filter((s) => s.plan.applause && s.end < end).map((s, i) => ({ k: 'solo', take: i % 2 ? 6 : 3, t: s.end - 0.35 / spb }));
   applause.push({ k: 'end', take: 1, t: end - 0.6 / spb });

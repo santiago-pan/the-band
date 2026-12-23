@@ -4,7 +4,7 @@ import { rand, reseed } from './core.js';
 
 const LOOSE = { drums: 0.0035, bass: 0.005, sax: 0.007, keys: 0.007 };   // seconds a player drifts
 const LATE = { drums: 0, bass: -0.002, sax: 0.018, keys: 0.005 };           // the bass pushes, the horn lies back
-const TAKES = { ride: 4, hat: 4, snare: 3, kick: 2, stomp: 2, crack: 3, tom: 2, tap: 4, swish: 3, foot: 2, rim: 2, crash: 1, sticks: 3, bass: 3 };
+const TAKES = { ride: 4, hat: 4, tamb: 4, snare: 3, kick: 2, stomp: 2, crack: 3, tom: 2, tap: 4, swish: 3, foot: 2, rim: 2, crash: 1, sticks: 3, bass: 3 };
 const wander = () => (rand() + rand() + rand()) / 1.5 - 1;                   // -1 to 1, mostly near 0
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
@@ -14,14 +14,15 @@ function luck(who, salt, beats = 4) {
   return (score) => { const now = Math.floor(score / beats + 1e-6); if (now !== bar) reseed(2024 + (bar = now) * 101 + who.charCodeAt(0) * 7 + salt); };
 }
 
-export function perform(parts, spb, chords, beats = 4) {
+/** `behind`: how many seconds later still the saxophonist places the tune, like a singer who will not be hurried. */
+export function perform(parts, spb, chords, beats = 4, behind = 0) {
   for (const [who, notes] of Object.entries(parts)) {
     // Notes written together stay one gesture, except drums, where each limb is its own.
     const shift = new Map(), takes = {}, roll = luck(who, 0, beats);
     for (const n of notes) {
       roll(n.t);
       const gesture = `${n.t.toFixed(4)}${who === 'drums' ? n.k : ''}${n.tune ? 'tune' : ''}`;
-      if (!shift.has(gesture)) shift.set(gesture, { time: ((n.tune ? Math.max(0.01, LATE[who]) : LATE[who]) + LOOSE[who] * wander()) / spb, force: 0.06 * wander() });
+      if (!shift.has(gesture)) shift.set(gesture, { time: ((n.tune ? Math.max(0.01, LATE[who]) + (who === 'sax' ? behind : 0) : LATE[who]) + LOOSE[who] * wander()) / spb, force: 0.06 * wander() });
       const { time, force } = shift.get(gesture), score = n.t;
       n.vel = clamp(n.vel + force, 0.12, 1);
       n.t = Math.max(0, score + time);
