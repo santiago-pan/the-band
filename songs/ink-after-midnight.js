@@ -2,7 +2,9 @@
 // chorus, sax and drums trading twos, and the head again.
 // Chords: one or two per bar, bars split by |. Parts: a style from src/styles.js, for the whole
 // section or bar by bar. Melody: note/beats, '-' for a rest, '~' to hold, bars split by |;
-// `octave` moves all of it. The sax plays low until the last head, then goes up.
+// `octave` moves all of it. Count: who brings the band in, 'sticks' or 'snap', and on which beats
+// ('x', or '-' for silence); without one the first player just begins.
+// The sax plays low until the last head, then goes up.
 const BLUES = 'F7 | Bb7 | F7 | Cm7 F7 | Bb7 | Bdim7 | F7 | Am7b5 D7 | Gm7 | C7 | F7 D7 | Gm7 C7';
 const HEAD = `-/.5 A4/.5 C5/.5 D5/1 C5/.5 A4/.5 F4/.5 | Ab4/1.5 F4/.5 -/2 | -/.5 A4/.5 C5/.5 D5/1 C5/.5 Eb5/.5 D5/.5 | C5/2.5 -/1.5 |
   -/.5 F4/.5 Bb4/.5 D5/1 Bb4/.5 Ab4/.5 F4/.5 | B4/1.5 Ab4/.5 -/2 | A4/.5 C5/.5 D5/.5 C5/.5 A4/.5 F4/.5 G4/.5 A4/.5 | C5/1.5 Eb5/.5 D5/.5 C5/.5 A4/.5 F#4/.5 |
@@ -14,6 +16,7 @@ export default {
   key: 'F',
   bpm: 138,
   swing: 0.64,
+  count: { by: 'snap', beats: '- x - x - x - x' },
   form: ['intro', 'head', 'sax', 'piano', 'twos', 'out', 'tag'],
   sections: {
     intro: {

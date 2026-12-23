@@ -69,19 +69,41 @@ test('every song has its own page, with its title and picture for shared links',
   }
 });
 
-test('the audience claps after solos and when the song is over', () => {
+test('the audience welcomes the band, and claps after solos and when the song is over', () => {
   for (const [id, song] of Object.entries(SONGS)) {
-    const { applause, sections, end, spb } = arrange(song), solos = sections.filter((s) => s.plan.applause);
+    const { applause: [welcome, ...applause], top, count, sections, end, spb } = arrange(song), solos = sections.filter((s) => s.plan.applause);
     assert.ok(solos.length, `${id}: nobody gets a hand`);
+    assert.equal(welcome.k, 'welcome');
+    assert.ok(welcome.t > top && (count - welcome.t) * spb > 3, `${id}: the count cuts off the welcome`);
     assert.deepEqual(applause.map((a) => a.k), [...solos.map(() => 'solo'), 'end']);
     solos.forEach((s, i) => assert.ok(Math.abs(applause[i].t - s.end) * spb < 0.5));
     assert.ok(applause.at(-1).t < end && (end - applause.at(-1).t) * spb < 1);
   }
 });
 
+test('every song has an opening: the band settles softly, in key, and is counted in on the beat', () => {
+  for (const [id, song] of Object.entries(SONGS)) {
+    const { top, count, before, spb, beats, chords, parts } = arrange(song), home = chords.at(-1), counted = before.filter((n) => n.wait !== undefined), settling = before.filter((n) => n.wait === undefined);
+    assert.ok(-top * spb > 6 && -top * spb < 10, `${id}: the opening lasts ${(-top * spb).toFixed(1)} s`);
+    assert.ok(Number.isInteger(count / beats), `${id}: the count is not a whole number of bars`);
+    assert.ok(before.every((n) => n.score >= top && n.score < 0 && n.t < 0));
+    assert.ok(counted.every((n) => n.score >= count && Number.isInteger(n.score) && Math.abs(n.t - n.score) * spb < 0.005), `${id}: the count is uneven`);
+    assert.equal(counted.length > 0, !!song.count);
+    for (const n of settling) {
+      assert.ok(n.vel <= 0.6 && (n.t + n.dur) * spb < count * spb, `${id}: somebody is still settling`);
+      if (n.m) assert.ok([0, 7].includes((n.m - home.root + 12) % 12) && (n.who === 'bass' ? n.m >= 28 && n.m <= 50 : n.m >= 48 && n.m < 84), `${id}: ${n.who} tries a wrong note`);
+    }
+    // Whoever counts with a raised hand has time to bring it down.
+    if (song.count?.by === 'snap') assert.ok(parts.keys[0].score - counted.at(-1).score >= 1);
+  }
+  const { title } = SONGS['kite-weather'];
+  assert.throws(() => arrange({ ...SONGS['kite-weather'], title, count: { by: 'whistle', beats: 'x x x' } }), /count with: whistle/);
+  assert.throws(() => arrange({ ...SONGS['kite-weather'], title, count: { by: 'snap', beats: 'x y x' } }), /Bad count/);
+});
+
 test('the sounds of the audience are sound: finite, stereo, never too loud, and the talk loops without a click', () => {
   const steps = {};
-  for (const k of ['solo', 'end', 'tables']) {
+  for (const k of ['welcome', 'solo', 'end', 'tables']) {
     const channels = wave('crowd', { k });
     assert.equal(channels.length, 2);
     for (const c of channels) assert.ok(c.every((x) => Number.isFinite(x) && Math.abs(x) < 1.6), k);

@@ -7,19 +7,19 @@ import { PLAYERS } from './song.js';
 
 const AHEAD = 1.6;      // seconds of music scheduled in advance (background tabs only wake once a second)
 // How loud each drum is, and where it stands. Cymbals and brushes sit well under the band: they are heard through it, not over it.
-const DRUMS = { kick: { gain: 0.5 }, snare: { gain: 0.5, pan: 0.12 }, stomp: { gain: 0.6 }, crack: { gain: 0.5, pan: 0.08 }, hat: { gain: 0.18, pan: 0.34 }, tamb: { gain: 0.25, pan: 0.3 }, foot: { gain: 0.15, pan: 0.34 }, ride: { gain: 0.18, pan: -0.3 }, crash: { gain: 0.18, pan: -0.38 }, tom: { gain: 0.6, pan: -0.2 }, rim: { gain: 0.34, pan: 0.12 }, tap: { gain: 0.225, pan: 0.1 }, swish: { gain: 0.18, pan: 0.16 }, sticks: { gain: 0.35 } };
+const DRUMS = { kick: { gain: 0.5 }, snare: { gain: 0.5, pan: 0.12 }, stomp: { gain: 0.6 }, crack: { gain: 0.5, pan: 0.08 }, hat: { gain: 0.18, pan: 0.34 }, tamb: { gain: 0.25, pan: 0.3 }, foot: { gain: 0.15, pan: 0.34 }, ride: { gain: 0.18, pan: -0.3 }, crash: { gain: 0.18, pan: -0.38 }, tom: { gain: 0.6, pan: -0.2 }, rim: { gain: 0.34, pan: 0.12 }, tap: { gain: 0.225, pan: 0.1 }, swish: { gain: 0.18, pan: 0.16 }, sticks: { gain: 0.35 }, snap: { gain: 0.22 } };
 const RELEASE = { keys: 0.06, bass: 0.045, sax: 0.03, drums: 0.012 };   // how quickly a note stops once let go
 
-// The audience stays behind the music: people talk until the band starts, then listen.
-const CROWD = { solo: 0.5, end: 1 }, TALK = 0.5, HUSH = 0.1, TABLES = { k: 'tables' };
+// The audience stays behind the music: people talk until the band walks on, then listen.
+const CROWD = { welcome: 0.7, solo: 0.5, end: 1 }, TALK = 0.5, HUSH = 0.1, TABLES = { k: 'tables' };
+const isBand = (name) => !name.startsWith('crowd:'), opens = (name) => isBand(name) || /:(tables|welcome):/.test(name);     // what must be ready to play from a bar, and from the top
 
-const loudness = (who, e) => (who === 'crowd' ? CROWD[e.k] : who === 'drums' ? DRUMS[e.k].gain * e.vel ** 1.5 : who === 'bass' ? 0.8 * e.vel : who === 'sax' ? 0.65 * (e.vel ?? 1) : (e.tune ? 0.6 : 0.37) * e.vel ** 1.2);
+const loudness = (who, e) => (who === 'crowd' ? CROWD[e.k] : e.k ? DRUMS[e.k].gain * e.vel ** 1.5 : who === 'bass' ? 0.8 * e.vel : who === 'sax' ? 0.65 * (e.vel ?? 1) : (e.tune ? 0.6 : 0.37) * e.vel ** 1.2);
 
 export class Engine {
   constructor(timeline) {
     this.buffers = new Map();
     this.muted = {};
-    this.from = 0;
     this.playing = false;
     this.live = new Set();     // notes handed to Web Audio
     this.origin = 0;           // when beat 0 would have been
@@ -30,25 +30,31 @@ export class Engine {
 
   use(timeline) {
     this.line = timeline;
+    this.from = this.top;
     this.events = PLAYERS.flatMap((who) => (who === 'sax' ? timeline.breaths : timeline.parts[who]).map((e) => ({ who, e, at: e.t * timeline.spb + (e.roll ?? 0), seconds: (e.dur + (e.ring ?? 0)) * timeline.spb })))
+      .concat(timeline.before.map((e) => ({ who: e.who, e, at: e.t * timeline.spb, seconds: (e.dur + (e.ring ?? 0)) * timeline.spb })))
       .concat(timeline.applause.map((e) => ({ who: 'crowd', e, at: e.t * timeline.spb, seconds: Infinity })))
       .sort((a, b) => a.at - b.at);
   }
 
+  /** Where a performance starts: with the audience, or with the count when nobody is there. */
+  get top() { return this.muted.crowd ? this.line.count : this.line.top; }
+
   // ---- making waves ----
 
-  /** Render every wave the song still needs, the soonest first, on a few background threads. */
-  prepare() {
+  /** Render every wave the song still needs, the soonest first, on a few background threads. Done once the `needed` ones are there. */
+  prepare(needed = isBand) {
     const here = this.beat(), jobs = new Map();
     for (const later of [true, false]) for (const { who, e } of this.events) if (e.score >= here === later) {
       const name = waveName(who, e);
       if (!this.buffers.has(name) && !this.making.has(name)) jobs.set(name, { name, who, e });
     }
-    const isBand = ({ who }) => who !== 'crowd', all = [...jobs.values()], tables = waveName('crowd', TABLES);
+    const all = [...jobs.values()], tables = waveName('crowd', TABLES);
     if (!this.buffers.has(tables) && !this.making.has(tables)) all.push({ name: tables, who: 'crowd', e: TABLES });
-    this.queue = [...all.filter(isBand), ...all.filter((job) => !isBand(job))];      // the music never waits for the audience
+    const turn = ({ name }) => (isBand(name) ? 1 : here < 0 && opens(name) ? 0 : 2);      // once it plays, the music never waits for the audience
+    this.queue = all.sort((a, b) => turn(a) - turn(b));
     if (!this.queue.length && !this.making.size) return Promise.resolve();
-    return new Promise((resolve, reject) => { this.waiting.push({ resolve, reject }); this.work(); });
+    return new Promise((resolve, reject) => { this.waiting.push({ resolve, reject, needed }); this.work(); });
   }
 
   work() {
@@ -64,7 +70,9 @@ export class Engine {
       this.making.set(job.name, worker);
       worker.postMessage(job);
     }
-    if (![...this.making.keys(), ...this.queue.map((job) => job.name)].some((name) => !name.startsWith('crowd:'))) for (const { resolve } of this.waiting.splice(0)) resolve();
+    const left = [...this.making.keys(), ...this.queue.map((job) => job.name)], ready = this.waiting.filter(({ needed }) => !left.some(needed));
+    this.waiting = this.waiting.filter((w) => !ready.includes(w));
+    for (const { resolve } of ready) resolve();
   }
 
   made({ name, channels }) {
@@ -107,13 +115,15 @@ export class Engine {
     return { source, gain: gain.gain };
   }
 
-  async play(beat = 0) {
+  /** Play from a beat. The opening is never joined half way: before beat 0, it starts again from the top. */
+  async play(beat = this.from) {
     const { ctx } = this.open();
+    if (beat < 0) beat = this.top;
     this.silence();
     this.playing = false;
     this.from = beat;
     const turn = this.turn = {};
-    await Promise.all([ctx.resume(), this.prepare()]);
+    await Promise.all([ctx.resume(), this.prepare(beat < 0 && !this.muted.crowd ? opens : isBand)]);
     if (this.turn !== turn) return;                        // paused or restarted while loading
     const { spb } = this.line;
     this.origin = ctx.currentTime + 0.1 - beat * spb;
@@ -154,29 +164,29 @@ export class Engine {
 
   /** Put another song on the stands. */
   load(timeline) {
-    this.from = 0; this.turn = null;
+    this.turn = null;
     this.use(timeline);
     if (this.buffers.size > 900) {                          // forget the waves only other songs need
       const used = new Set(this.events.map((x) => waveName(x.who, x.e)));
-      for (const name of this.buffers.keys()) if (!used.has(name) && !name.startsWith('crowd:')) this.buffers.delete(name);
+      for (const name of this.buffers.keys()) if (!used.has(name) && isBand(name)) this.buffers.delete(name);
     }
     this.prepare().catch(() => {});
   }
 
-  /** The tables: talking when the band begins, soon listening. */
-  tables(desk, from, when) {
+  /** The tables: talking until the band walks on, then listening. */
+  tables(desk, listening, when) {
     const buffer = this.buffers.get(waveName('crowd', TABLES)), { ctx } = desk;
     if (!buffer) return null;
     const source = new AudioBufferSourceNode(ctx, { buffer, loop: true }), gain = new GainNode(ctx, { gain: 0 });
     source.connect(gain).connect(desk.inputs.crowd);
     gain.gain.setValueAtTime(0, when);
-    gain.gain.linearRampToValueAtTime(from ? HUSH : TALK, when + 0.5);
-    if (!from) gain.gain.setTargetAtTime(HUSH, when + 1.6, 1.1);
+    gain.gain.linearRampToValueAtTime(listening ? HUSH : TALK, when + 0.5);
+    if (!listening) gain.gain.setTargetAtTime(HUSH, when + 1.6, 1.1);
     source.start(when, 0);
     return { source, gain: gain.gain, crowd: true };
   }
   talk() {
-    const note = this.tables(this.desk, this.beat() > 4, this.desk.ctx.currentTime);
+    const note = this.tables(this.desk, this.beat() > this.line.top + 4, this.desk.ctx.currentTime);
     if (note) this.live.add(note);
   }
 
@@ -215,11 +225,11 @@ export class Engine {
   }
 
   /** Part of the song as an AudioBuffer, for checking the mix or exporting it. */
-  async render(fromBeat = 0, toBeat = this.line.end) {
-    await this.prepare();
+  async render(fromBeat = this.top, toBeat = this.line.end) {
+    await this.prepare(() => true);
     const start = fromBeat * this.line.spb, after = !this.muted.crowd && toBeat >= this.line.end ? 9.5 : 2, ctx = new OfflineAudioContext(2, Math.ceil(((toBeat - fromBeat) * this.line.spb + after) * SR), SR), desk = { ctx, ...studio(ctx, this.muted) };
     for (const x of this.events) if (x.e.score >= fromBeat - 1e-6 && x.e.score < toBeat) this.schedule(desk, x, Math.max(0, x.at - start));
-    if (!this.muted.crowd) this.tables(desk, fromBeat > 4, 0)?.gain.setTargetAtTime(0, (toBeat - fromBeat) * this.line.spb + after - 3, 0.7);
+    if (!this.muted.crowd) this.tables(desk, fromBeat > this.line.top + 4, 0)?.gain.setTargetAtTime(0, (toBeat - fromBeat) * this.line.spb + after - 3, 0.7);
     return ctx.startRendering();
   }
 }

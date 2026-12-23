@@ -19,6 +19,7 @@ export default {
   beats: 3,
   bpm: 168,
   swing: 0.62,
+  count: { by: 'snap', beats: 'x - - x - -' },
   form: ['intro', 'theme', 'bridge', 'home', 'piano', 'sax', 'back', 'last', 'ending'],
   sections: {
     intro: {

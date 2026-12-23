@@ -4,6 +4,7 @@ import { midi } from './core.js';
 import { parseChord, voice } from './chords.js';
 import { STYLES, FILL } from './styles.js';
 import { perform, breaths } from './perform.js';
+import { opening } from './opening.js';
 
 export const PLAYERS = ['keys', 'bass', 'drums', 'sax'];
 
@@ -114,9 +115,11 @@ export function arrange(song) {
     parts[who].sort((a, b) => a.t - b.t || (a.m ?? 0) - (b.m ?? 0));
   }
   perform(parts, 60 / song.bpm, chords, BAR, song.behind);
-  // The audience: a hand for every section marked `applause`, just as it ends, and a longer one when the last chord fades.
+  // The audience: a welcome, a hand for every section marked `applause`, just as it ends, and a longer one when the last chord fades.
   const spb = 60 / song.bpm, applause = sections.filter((s) => s.plan.applause && s.end < end).map((s, i) => ({ k: 'solo', take: i % 2 ? 6 : 3, t: s.end - 0.35 / spb }));
   applause.push({ k: 'end', take: 1, t: end - 0.6 / spb });
   for (const a of applause) a.score = a.t;
-  return { title: song.title, bpm: song.bpm, beats: BAR, spb, end, applause, parts, sections, chords, solos, breaths: breaths(parts.sax, spb, sections) };
+  const { top, count, notes: before, welcome } = opening(song, spb, chords.at(-1).low);
+  applause.unshift(welcome);
+  return { title: song.title, bpm: song.bpm, beats: BAR, spb, top, count, end, before, applause, parts, sections, chords, solos, breaths: breaths(parts.sax, spb, sections) };
 }

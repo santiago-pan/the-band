@@ -12,6 +12,7 @@ export default {
   key: 'D',
   bpm: 132,
   swing: 0.5,
+  count: { by: 'sticks', beats: 'x x x x', vel: 0.5 },
   form: ['intro', 'theme', 'bridge', 'home', 'piano', 'sax', 'back', 'last', 'ending'],
   sections: {
     intro: {

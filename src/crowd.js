@@ -111,6 +111,7 @@ function level(out, target) {
 
 export const crowd = {
   tables,
+  welcome: () => applause({ people: 110, seconds: 6, swell: 0.9 }),  // the band walks on
   solo: () => applause({ people: 80, seconds: 3.8, swell: 0.5 }),      // a hand for a solo, while the band plays on
   end: () => applause({ people: 170, seconds: 8.5, swell: 0.8 }),
 };

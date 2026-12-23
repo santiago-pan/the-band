@@ -15,6 +15,7 @@ export default {
   key: 'Cm',
   bpm: 112,
   swing: 0.57,
+  count: { by: 'sticks', beats: 'x x x x', vel: 0.65 },
   behind: 0.025,
   form: ['intro', 'verse', 'chorus', 'second', 'again', 'bridge', 'piano', 'sax', 'last', 'ending'],
   sections: {

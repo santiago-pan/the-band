@@ -7,6 +7,7 @@ export default {
   key: 'Am',
   bpm: 116,
   swing: 0.62,
+  count: { by: 'sticks', beats: 'x x x x', vel: 0.55 },
   form: ['intro', 'verse', 'sax', 'bridge', 'last', 'outro'],
   sections: {
     intro: {

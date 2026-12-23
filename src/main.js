@@ -78,7 +78,7 @@ function loop() {
   frame = requestAnimationFrame(loop);
 }
 
-engine.finished = () => { stop(0.5, true); engine.from = 0; paint(); };      // the band stops, the audience claps on
+engine.finished = () => { stop(0.5, true); engine.from = engine.top; paint(); };      // the band stops, the audience claps on
 
 function showButton(playing) {
   $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');

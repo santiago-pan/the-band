@@ -25,7 +25,7 @@ All original, written for this quartet. Click a picture to hear the song.
 ## Things to try
 
 - Click a poster to change the song. Each song has its own address, so you can share it.
-- Jump to a solo with the section buttons.
+- Jump to a solo with the section buttons. **Intro** skips the welcome and goes straight to the music.
 - Click a musician's name to mute them and hear what the others are doing.
 - Send the audience home with **Crowd**.
 - Keep a song with **Save audio**, which downloads it as a WAV file.
@@ -61,7 +61,7 @@ flowchart TB
 - **The instruments.** Piano, bass and drums are small physical models: a note goes in, a sound wave comes out. The sax is made one whole breath at a time, so each note grows out of the last.
 - **The players.** They choose their own bass lines, fills and piano chords within a style. Their choices depend only on the bar they are in, so a song always sounds the same, and changing one bar leaves the others alone.
 - **The feel.** Nobody plays exactly on the beat. The bass pushes a little, the sax lies back, and no two cymbal strokes in a row are quite the same.
-- **The room.** The band plays in a small simulated jazz club, with echoes off the walls and people at the tables who clap after the solos.
+- **The room.** The band plays in a small simulated jazz club, with echoes off the walls and people at the tables who welcome the band, clap after the solos and clap again at the end.
 
 It is all plain JavaScript modules, Web Audio and SVG, with no dependencies.
 
@@ -72,6 +72,7 @@ It is all plain JavaScript modules, Web Audio and SVG, with no dependencies.
 | --- | --- |
 | `songs/` | The songs, as plain data |
 | `src/song.js` | Turns a song into a timeline of notes, in beats |
+| `src/opening.js` | What happens before the first bar: the welcome, the band settling and the count |
 | `src/chords.js` | Chord names to notes, and the pianist's voicings |
 | `src/styles.js` | How each musician can play a bar: swing, brushes, walk, comp and so on |
 | `src/perform.js` | Makes the score sound played by people: timing, accents, phrasing and breathing |
@@ -110,6 +111,7 @@ head: {
 ```
 
 - Add `applause: true` to a solo and the audience claps as it ends.
+- `count: { by: 'sticks', beats: 'x - x - x x x x' }` counts the band in, with the drummer's sticks or the pianist's `'snap'`. Without it, the first player simply begins.
 - Songs count in four; `beats: 3` makes a waltz.
 - A part can change bar by bar, as in `'brushes brushes swing'`. The last style repeats.
 

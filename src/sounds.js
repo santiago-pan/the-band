@@ -339,6 +339,16 @@ const drums = {
     both(ch, (c) => { add(c, core); hiss(c, 900, 7500, { burst: 0.7 * force, quick: 0.004, tail: 0.075, slow: 0.045 }); hiss(c, 250, 1500, { burst: 0.10, quick: 0.03 }); });
     return finish(ch, 0.88);
   },
+  /** Two fingers: the slip off the thumb, then the slap on the palm and the small hollow of the hand ringing. */
+  snap(force) {
+    const ch = pair(0.25), hand = samples(0.25), late = Math.round(0.011 * SR);
+    hiss(hand, 1500, 5000, { burst: 0.1, quick: 0.004 });
+    const palm = hand.subarray(late);
+    for (const [f, a, fade] of [[1480, 0.5, 210], [2150, 1, 260], [2900, 0.5, 330]]) ringing(palm, f * between(0.96, 1.04), a, fade, { phase: rand() * 6.28 });
+    hiss(palm, 1100, 5200, { burst: 1.1 * (0.5 + 0.5 * force), quick: 0.0045 });
+    both(ch, (c) => { add(c, hand); hiss(c.subarray(late), 1200, 4000, { tail: 0.05, slow: 0.02 }); });
+    return finish(ch, 0.7);
+  },
   sticks(force) {
     const ch = pair(0.2), wood = samples(0.2);
     for (const [f, a, fade] of [[1180, 0.35, 700], [1890, 1, 620], [2740, 0.7, 760], [3950, 0.4, 950], [5600, 0.25, 1300]]) ringing(wood, f * between(0.975, 1.025), a, fade);
@@ -354,7 +364,7 @@ const layer = (vel) => Math.max(1, Math.min(LAYERS, Math.round(vel * LAYERS)));
 
 /** Which wave an event needs. Events with the same name share one wave. The sax plays whole breaths, so its name is the phrase. */
 export const waveName = (who, e) => who === 'crowd' ? `crowd:${e.k}:${e.take ?? 0}`
-  : who === 'drums' ? `drums:${e.k}${e.open ? '+' : ''}:${layer(e.vel ?? 1)}:${e.take ?? 0}`
+  : e.k ? `drums:${e.k}${e.open ? '+' : ''}:${layer(e.vel ?? 1)}:${e.take ?? 0}`
   : who === 'sax' ? (e.name ??= `sax:${e.notes.map((n) => [n.at, n.dur, n.m, n.vel, n.slur ? 1 : 0, n.scoop ?? 0, n.fall ? 1 : 0, n.shake ?? 0].map((x) => Math.round(x * 1000)).join()).join(';')}`)
   : `${who}:${e.m}:${layer(e.vel ?? 1)}:${e.take ?? 0}`;
 
@@ -364,5 +374,5 @@ export function wave(who, e) {
   let seed = 7;
   for (const c of name) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
   reseed(seed);
-  return who === 'crowd' ? crowd[e.k]() : who === 'drums' ? drums[e.k](force, e.open) : who === 'sax' ? sax(e.notes) : pitched[who](e.m, force);
+  return who === 'crowd' ? crowd[e.k]() : e.k ? drums[e.k](force, e.open) : who === 'sax' ? sax(e.notes) : pitched[who](e.m, force);
 }
