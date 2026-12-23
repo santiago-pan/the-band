@@ -231,6 +231,30 @@ const drums = {
     });
     return finish(ch, 0.85);
   },
+  /** A bigger bass drum with a pillow inside and a hard beater: a knock and a punch, and then it is gone. */
+  stomp(force) {
+    const ch = pair(0.6), core = samples(0.6);
+    let phase = 0;
+    each(core, (_, t) => { phase += (2 * Math.PI * (51 + 62 * Math.exp(-t / 0.016))) / SR; return Math.sin(phase) * (0.9 * Math.exp(-t / 0.075) + 0.1 * Math.exp(-t / 0.15)) * (1 - Math.exp(-t / 0.0012)); });
+    for (const [f, a, fade] of [[92, 0.2, 120], [138, 0.12, 150], [215, 0.08, 190], [340, 0.06, 240]]) ringing(core, f * between(0.99, 1.01), a * (0.6 + 0.4 * force), fade, { rise: 0.001 });
+    hiss(core, 1400, 4500, { burst: 0.16 * force, quick: 0.004 });                                       // the beater
+    hiss(core, 250, 1200, { burst: 0.08 * force, quick: 0.012 });
+    both(ch, (c) => { add(c, core); hiss(c, 250, 3000, { tail: 0.003, slow: 0.05 }); });
+    return finish(ch, 0.9);
+  },
+  /** The backbeat: the snare tuned lower, hit in the middle and on the rim with the same stroke. */
+  crack(force) {
+    const ch = pair(0.6), head = samples(0.6);
+    for (const [f, a, fade] of [[178, 1, 66], [186, 0.45, 80], [286, 0.34, 95], [392, 0.24, 110], [518, 0.24, 150], [876, 0.3, 190], [1010, 0.32, 210], [1590, 0.16, 260]])
+      ringing(head, f * between(0.99, 1.01), a, fade * between(0.9, 1.15), { phase: between(0, 1) });
+    both(ch, (c) => {
+      add(c, head, 0.62);
+      hiss(c, 900, 8000, { burst: 0.9 * force, quick: 0.002 });
+      hiss(c, 1100, 7000, { burst: 0.34, quick: 0.026, tail: 0.24 * (0.5 + 0.5 * force), slow: 0.075, rise: 0.001 });
+      for (let k = 0; k < 2; k++) filter(c, { type: 'hp', cutoff: 95 });
+    });
+    return finish(ch, 0.85);
+  },
   /** The stick laid across the drum and tapped on the rim. */
   rim(force) {
     const ch = pair(0.3), wood = samples(0.3);

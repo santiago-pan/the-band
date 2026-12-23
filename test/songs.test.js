@@ -99,3 +99,12 @@ test('the waltz counts in three, and everybody keeps to it', () => {
   assert.equal(inBar('bass').filter((t) => t < 0.01).length, theme.bars - 1);
   assert.ok(parts.keys.every((n) => n.score < end));
 });
+
+test('the rock song stays straight, hits two and four, and everybody throws together', () => {
+  const { sections, parts, spb } = arrange(SONGS['rock-paper-scissors']), verse = sections.find((s) => s.id === 'verse'), from = verse.end - 4;
+  const inside = (who, a, b, k) => parts[who].filter((n) => (!k || n.k === k) && n.score >= a && n.score < b).map((n) => n.score - a);
+  for (const list of Object.values(parts)) for (const n of list) if (!n.grace) assert.ok(Math.abs((n.score * 4) % 1) < 1e-6 || Math.abs((n.score * 4) % 1) > 1 - 1e-6, 'the eighths swing');
+  for (let bar = verse.start; bar < from; bar += 4) assert.deepEqual(inside('drums', bar, bar + 4, 'crack'), [1, 3]);
+  for (const who of ['bass', 'sax', 'keys']) assert.deepEqual([...new Set(inside(who, from, verse.end))], [0, 1, 2, 3], `${who} misses the game`);
+  for (const beat of [0, 1, 2, 3]) { const hits = Object.values(parts).flat().filter((n) => n.score === from + beat).map((n) => n.t); assert.ok((Math.max(...hits) - Math.min(...hits)) * spb < 0.06, 'the hits are ragged'); }
+});

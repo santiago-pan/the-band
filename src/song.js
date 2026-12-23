@@ -91,7 +91,7 @@ export function arrange(song) {
         let notes = style(bars);
         if (who === 'drums' && s.plan.fill && bar === s.bars - 1) notes = [...notes.filter((n) => n.t < BAR - 2), ...FILL.map((n) => ({ ...n, t: n.t + BAR - 4 }))];
         if (who === 'drums' && s.plan.crash && bar === 0) notes = [...notes, { t: 0, dur: 0.25, k: 'crash', vel: 0.8 }];
-        if (who === 'drums' && name === 'solo') solos.push(from);
+        if (who === 'drums' && name.endsWith('solo')) solos.push(from);
         for (const n of notes) parts[who].push({ vel: 1, ...n, t: from + n.t });
       }
     }

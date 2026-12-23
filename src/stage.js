@@ -15,7 +15,7 @@ function keyX(m) {
 // Where each stick lands, and how far to the side the hand holding it sits.
 // The right hand keeps time on the ride, or crosses over to the hi-hat. The left has the snare and the crash.
 const RIGHT = { ride: { x: 598, y: 254, o: 42 }, tom: { x: 646, y: 374, o: 56 }, hat: { x: 876, y: 307, o: -64 }, tap: { x: 800, y: 356, o: -64 }, sticks: { x: 748, y: 226, o: -60 } };
-const LEFT = { snare: { x: 822, y: 356, o: 36 }, rim: { x: 846, y: 354, o: -34 }, crash: { x: 858, y: 204, o: -34 }, swish: { x: 838, y: 356, o: 22 }, sticks: { x: 732, y: 226, o: 60 } };
+const LEFT = { snare: { x: 822, y: 356, o: 36 }, crack: { x: 822, y: 356, o: 36 }, rim: { x: 846, y: 354, o: -34 }, crash: { x: 858, y: 204, o: -34 }, swish: { x: 838, y: 356, o: 22 }, sticks: { x: 732, y: 226, o: 60 } };
 const BRUSH = { tap: 1, swish: 1 };
 
 const FINGERS = [[1], [], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2, 4], [0, 1, 2], [0, 1, 2], [0, 1], [0, 3], [0]];
@@ -68,7 +68,7 @@ export function createStage() {
     };
     bass = parts.bass.map((n) => ({ t: n.t, dur: n.dur, y: 296 - ((n.m - 28) % 12) * 13 }));
     sax = parts.sax;
-    kit = Object.fromEntries(['kick', 'snare', 'hat', 'foot', 'crash', 'tom', 'ride'].map((k) => [k, drum(k)]));
+    kit = Object.fromEntries(Object.entries({ kick: ['kick', 'stomp'], snare: ['snare', 'crack'], hat: ['hat'], foot: ['foot'], crash: ['crash'], tom: ['tom'], ride: ['ride'] }).map(([k, sounds]) => [k, drum(...sounds)]));
   }
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 

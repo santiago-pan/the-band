@@ -5,6 +5,7 @@ import scissors from '../songs/scissors-and-glue.js';
 import letter from '../songs/unsent-letter.js';
 import boats from '../songs/paper-boats.js';
 import kite from '../songs/kite-weather.js';
+import rock from '../songs/rock-paper-scissors.js';
 import { arrange, parseMelody, swing, PLAYERS } from '../src/song.js';
 import { parseChord, voice } from '../src/chords.js';
 import { wave } from '../src/sounds.js';
@@ -14,7 +15,7 @@ const line = arrange(song);
 
 test('all songs are complete and every note is inside them', () => {
   assert.equal(line.end, 65 * 4);
-  for (const line of [song, scissors, letter, boats, kite].map(arrange)) for (const who of PLAYERS) {
+  for (const line of [song, scissors, letter, boats, kite, rock].map(arrange)) for (const who of PLAYERS) {
     assert.ok(line.parts[who].length > 50, who);
     for (const n of line.parts[who]) assert.ok(n.t >= 0 && n.dur > 0 && n.t + n.dur <= line.end + 1e-6, `${who} ${JSON.stringify(n)}`);
   }
@@ -69,7 +70,7 @@ test('pitched instruments are in tune', () => {
 });
 
 test('every sound is finite, audible and ends quietly', () => {
-  const events = [...['kick', 'snare', 'hat', 'crash', 'tom', 'sticks', 'ride', 'foot', 'rim', 'tap', 'swish'].map((k) => ['drums', { k }]), ['drums', { k: 'hat', open: true }], ['bass', { m: 33 }], ['sax', { notes: [{ at: 0, dur: 0.5, m: 60, vel: 0.8 }] }], ['keys', { m: 72 }]];
+  const events = [...['kick', 'snare', 'hat', 'crash', 'tom', 'sticks', 'ride', 'foot', 'rim', 'tap', 'swish', 'stomp', 'crack'].map((k) => ['drums', { k }]), ['drums', { k: 'hat', open: true }], ['bass', { m: 33 }], ['sax', { notes: [{ at: 0, dur: 0.5, m: 60, vel: 0.8 }] }], ['keys', { m: 72 }]];
   for (const [who, e] of events) for (const w of wave(who, e)) {
     const name = `${who} ${e.k ?? e.m}`;
     assert.ok(w.every(Number.isFinite), name); assert.ok(w.some((x) => x > 0.2), name); assert.ok(Math.abs(w.at(-1)) < 0.001, `${name} clicks`);
@@ -227,7 +228,7 @@ test('the ballad is slow, stays within reach and leaves room to breathe', () => 
 });
 
 test('the pianist gives way: no held chord note rubs against a held note of the tune', () => {
-  for (const line of [song, scissors, letter, boats, kite].map(arrange)) for (const a of [...line.parts.sax, ...line.parts.keys].filter((n) => n.tune)) for (const k of line.parts.keys) {
+  for (const line of [song, scissors, letter, boats, kite, rock].map(arrange)) for (const a of [...line.parts.sax, ...line.parts.keys].filter((n) => n.tune)) for (const k of line.parts.keys) {
     if (k.tune || k.grace || Math.min(a.t + a.dur, k.t + k.dur) - Math.max(a.t, k.t) < Math.min(0.8, 0.24 / line.spb)) continue;
     assert.ok(![1, 13].includes(Math.abs(k.m - a.m)), `${line.title}, beat ${a.score}: the tune has ${a.m}, the piano ${k.m}`);
   }

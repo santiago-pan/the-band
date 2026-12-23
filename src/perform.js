@@ -4,7 +4,7 @@ import { rand, reseed } from './core.js';
 
 const LOOSE = { drums: 0.0035, bass: 0.005, sax: 0.007, keys: 0.007 };   // seconds a player drifts
 const LATE = { drums: 0, bass: -0.002, sax: 0.018, keys: 0.005 };           // the bass pushes, the horn lies back
-const TAKES = { ride: 4, hat: 4, snare: 3, kick: 2, tom: 2, tap: 4, swish: 3, foot: 2, rim: 2, crash: 1, sticks: 3, bass: 3 };
+const TAKES = { ride: 4, hat: 4, snare: 3, kick: 2, stomp: 2, crack: 3, tom: 2, tap: 4, swish: 3, foot: 2, rim: 2, crash: 1, sticks: 3, bass: 3 };
 const wander = () => (rand() + rand() + rand()) / 1.5 - 1;                   // -1 to 1, mostly near 0
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
