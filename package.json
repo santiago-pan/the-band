@@ -1,0 +1,12 @@
+{
+  "name": "the-band",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A paper band that plays songs in the browser. Every sound is generated with code.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" }
+}

@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { page } from '../pages.js';
+import { SONGS } from '../src/shelf.js';
+import { POSTERS } from '../src/posters.js';
+import { arrange, parseMelody, PLAYERS } from '../src/song.js';
+import { STYLES } from '../src/styles.js';
+import { wave } from '../src/sounds.js';
+
+test('every song has a poster, and the band can play all of it', () => {
+  assert.deepEqual(Object.keys(POSTERS), Object.keys(SONGS));
+  for (const [id, song] of Object.entries(SONGS)) {
+    assert.ok(song.title && song.kind && POSTERS[id].art, id);
+    const { parts, breaths, spb } = arrange(song);
+    for (const [who, low, high] of [['bass', 28, 55], ['keys', 48, 83], ['sax', 44, 76]]) for (const n of parts[who]) assert.ok(n.m >= low && n.m <= high, `${id}: ${who} ${n.m}`);
+    for (const b of breaths) assert.ok(b.dur * spb < 9.5, `${id}: a breath of ${(b.dur * spb).toFixed(1)} seconds is too long`);
+  }
+});
+
+test('the bossa sways over two bars, straight, and nobody picks up a brush', () => {
+  const { parts, sections } = arrange(SONGS['paper-boats']), theme = sections.find((s) => s.id === 'theme');
+  const clicks = parts.drums.filter((n) => n.k === 'rim' && n.score >= theme.start && n.score < theme.start + 8).map((n) => n.score - theme.start);
+  assert.deepEqual(clicks, [0, 1.5, 3, 5, 6.5]);
+  assert.ok(parts.drums.filter((n) => n.k === 'hat').every((n) => Math.abs((n.score * 2) % 1) < 1e-6), 'the eighths swing');
+  assert.ok(!parts.drums.some((n) => ['tap', 'swish'].includes(n.k)));
+});
+
+test('notes can be held over a barline', () => {
+  assert.deepEqual(parseMelody('-/3 A4/1 | ~/1.5 -/2.5').notes.map((n) => [n.t, n.len, n.m]), [[3, 2.5, 69]]);
+  assert.throws(() => parseMelody('~/4'), /hold/);
+});
+
+test('every style works with every other, whoever has the melody', () => {
+  const most = Math.max(...PLAYERS.map((who) => Object.keys(STYLES[who]).length));
+  for (const by of ['keys', 'sax']) for (let i = 0; i < most; i++) {
+    const parts = Object.fromEntries(PLAYERS.map((who) => [who, Object.keys(STYLES[who])[i % Object.keys(STYLES[who]).length]]));
+    const line = arrange({ bpm: 180, swing: 0.6, form: ['a'], sections: { a: { name: 'A', chords: 'Am7 D7 | Gmaj7 | Bbsus4 F', parts, melody: { by, notes: 'A4/.25 D4/.75 C5/3 | ~/1 -/3 | D4/4' } } } });
+    for (const [who, lane] of [['sax', null], ['bass', null], ['keys', 'm']]) {
+      const last = {};
+      for (const n of line.parts[who]) { const k = lane ? n[lane] : 0; if (last[k]) assert.ok(last[k].t + last[k].dur + (last[k].ring ?? 0) <= n.t + 0.021, `${who} ${parts[who]} overlaps itself`); last[k] = n; assert.ok(n.dur > 0 && n.t >= 0); }
+    }
+  }
+});
+
+test('the hand with the melody does not also play chords', () => {
+  const make = (by) => arrange({ bpm: 100, swing: 0.5, form: ['a'], sections: { a: { name: 'A', chords: 'C | F', parts: { sax: 'long', keys: 'pads' }, melody: { by, notes: 'E4/4 | -/4' } } } });
+  const inFirst = (list) => list.filter((n) => n.score < 3.7 && !n.tune);
+  assert.equal(inFirst(make('sax').parts.sax).length, 0);
+  assert.ok(make('sax').parts.sax.some((n) => n.score >= 4 && !n.tune));
+  assert.ok(inFirst(make('keys').parts.keys).some((n) => n.hand === 'left'));
+});
+
+test('a mistake in a song says what and where', () => {
+  const song = (change) => ({ bpm: 100, swing: 0.5, form: ['a'], sections: { a: { name: 'A', chords: 'C | F', parts: {}, ...change } } });
+  assert.throws(() => arrange(song({ chords: 'H7' })), /Unknown chord: H7/);
+  assert.throws(() => arrange(song({ parts: { drums: 'constructor' } })), /Unknown drums style/);
+  assert.throws(() => arrange(song({ melody: { by: 'sax', notes: 'C4/4' } })), /melody has 1 bars, chords have 2/);
+});
+
+test('every song has its own page, with its title and picture for shared links', () => {
+  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const [id, { title }] of Object.entries(SONGS)) {
+    const html = page(index, id);
+    assert.match(id, /^[a-z0-9-]+$/);
+    assert.ok(html.includes(`<title>${title} - The Band</title>`) && html.includes(`<link rel="canonical" href="https://theband.pancarneiro.com/${id}">`), id);
+    assert.ok(html.includes(`property="og:image" content="https://theband.pancarneiro.com/share/${id}.jpg"`), id);
+    assert.ok(existsSync(new URL(`../share/${id}.jpg`, import.meta.url)), `share/${id}.jpg is missing: run node share.js`);
+  }
+});
+
+test('the audience claps after solos and when the song is over', () => {
+  for (const [id, song] of Object.entries(SONGS)) {
+    const { applause, sections, end, spb } = arrange(song), solos = sections.filter((s) => s.plan.applause);
+    assert.ok(solos.length, `${id}: nobody gets a hand`);
+    assert.deepEqual(applause.map((a) => a.k), [...solos.map(() => 'solo'), 'end']);
+    solos.forEach((s, i) => assert.ok(Math.abs(applause[i].t - s.end) * spb < 0.5));
+    assert.ok(applause.at(-1).t < end && (end - applause.at(-1).t) * spb < 1);
+  }
+});
+
+test('the sounds of the audience are sound: finite, stereo, never too loud, and the talk loops without a click', () => {
+  const steps = {};
+  for (const k of ['solo', 'end', 'tables']) {
+    const channels = wave('crowd', { k });
+    assert.equal(channels.length, 2);
+    for (const c of channels) assert.ok(c.every((x) => Number.isFinite(x) && Math.abs(x) < 1.6), k);
+    steps[k] = channels.map((c) => [Math.abs(c[0] - c.at(-1)), c.reduce((most, x, i) => (i ? Math.max(most, Math.abs(x - c[i - 1])) : 0), 0)]);
+  }
+  for (const [seam, biggest] of steps.tables) assert.ok(seam <= biggest);
+});
+
+test('the waltz counts in three, and everybody keeps to it', () => {
+  const { beats, sections, parts, end } = arrange(SONGS['kite-weather']), theme = sections.find((s) => s.id === 'bridge');
+  assert.equal(beats, 3);
+  for (const s of sections) assert.equal(s.end - s.start, s.bars * 3);
+  const inBar = (who, k) => parts[who].filter((n) => (!k || n.k === k) && n.score >= theme.start && n.score < theme.end - 3).map((n) => (n.score - theme.start) % 3);
+  assert.ok(inBar('drums', 'foot').every((t) => Math.abs(t - 1) < 0.01), 'the foot answers on two');
+  assert.equal(inBar('bass').filter((t) => t < 0.01).length, theme.bars - 1);
+  assert.ok(parts.keys.every((n) => n.score < end));
+});

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Band</title>
+<meta name="description" content="A paper jazz quartet that plays its own songs. Every sound is generated with code.">
+<meta name="theme-color" content="#1D3A5F">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="canonical" href="https://theband.pancarneiro.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theband.pancarneiro.com/">
+<meta property="og:title" content="The Band">
+<meta property="og:description" content="A paper jazz quartet that plays its own songs. Every sound is generated with code.">
+<meta property="og:image" content="https://theband.pancarneiro.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cut-paper jazz quartet on stage: piano, upright bass, drums and tenor saxophone">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<header><h1>The Band</h1><nav aria-label="Songs"><ul id="posters"></ul></nav><p id="chord" aria-hidden="true"></p></header>
+<main>
+<svg id="stage" viewBox="0 40 1280 470" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A cut-paper jazz quartet on a small stage at night: grand piano, upright bass, drums and tenor saxophone">
+<defs><pattern id="pleats" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 0h30v64H0z" fill="#224469"/><path d="M30 0h6v64h-6z" fill="#18324F"/></pattern></defs>
+<rect x="-2976" y="-1500" width="7000" height="1990" fill="url(#pleats)"/>
+<rect x="-3000" y="488" width="7000" height="900" fill="#1B1714"/>
+<g id="discs"><circle id="disc-keys" cx="205" cy="285"/><circle id="disc-bass" cx="470" cy="275"/><circle id="disc-drums" cx="745" cy="275"/><circle id="disc-sax" cx="1050" cy="285"/></g>
+
+<g id="keys" class="player">
+<path d="M46 344V196Q46 176 68 178C150 186 172 262 246 274C312 284 362 280 364 344Z" fill="#1B1714"/>
+<path d="M60 344V204Q60 192 74 194C142 202 166 274 240 286C300 296 346 296 350 344Z" fill="#7A4A1E"/>
+<path d="M184 400L178 480M228 400L234 480" stroke="#8A4B2A" stroke-width="20"/>
+<path d="M166 490h22M226 490h22" stroke="#F6EBD6" stroke-width="14" stroke-linecap="round"/>
+<path d="M66 404h36l-7 76h-22zM308 404h36l-7 76h-22zM199 404h14l3 70h-20z" fill="#1B1714"/>
+<path d="M84 484h.1M326 484h.1M199 478v6M213 478v6" stroke="#F2B632" stroke-width="10" stroke-linecap="round"/>
+<g id="keys-body">
+<path d="M150 214Q205 188 260 214L272 350H138Z" fill="#F7B5A7"/>
+<rect x="190" y="168" width="30" height="34" fill="#8A4B2A"/>
+<g id="keys-head">
+<circle cx="205" cy="84" r="24" fill="#1B1714"/><circle cx="205" cy="138" r="42" fill="#8A4B2A"/>
+<path d="M163 138a42 42 0 0 1 84 0Q205 104 163 138Z" fill="#1B1714"/>
+<path d="M182 144q8 7 16 0M213 144q8 7 16 0M196 164q10 7 20 0" fill="none" stroke="#1B1714" stroke-width="4" stroke-linecap="round"/>
+</g></g>
+<path d="M44 326h32q8 0 8 8v10h242v-10q0-8 8-8h32v80q0 8-8 8H52q-8 0-8-8z" fill="#1B1714"/>
+<path d="M78 349h254" stroke="#C93C1F" stroke-width="4"/>
+<g id="keyboard"></g>
+<g class="sleeve" stroke="#F7B5A7"><path id="keys-armA"/><path id="keys-armB"/></g>
+<circle id="keys-handA" r="14" fill="#8A4B2A"/><circle id="keys-handB" r="14" fill="#8A4B2A"/>
+</g>
+
+<g id="bass" class="player">
+<path d="M412 360L398 480M440 360L448 480" stroke="#1B1714" stroke-width="34"/>
+<path d="M380 490h38M434 490h38" stroke="#F6EBD6" stroke-width="14" stroke-linecap="round"/>
+<g id="bass-body">
+<path d="M372 218Q425 190 478 218L468 372H384Z" fill="#F6EBD6"/>
+<path d="M425 204l-9 22 9 84 9-84z" fill="#E8502F"/>
+<rect x="410" y="170" width="30" height="34" fill="#F0B98D"/>
+<g id="bass-head">
+<circle cx="425" cy="142" r="40" fill="#F0B98D"/>
+<path d="M389 124L394 88Q425 78 456 88L461 124ZM372 122h106v11H372z" fill="#1B1714"/>
+<path d="M404 146q7 6 14 0M432 146q7 6 14 0" fill="none" stroke="#1B1714" stroke-width="4" stroke-linecap="round"/>
+<path d="M404 164q21-13 42 0q-21 8-42 0Z" fill="#1B1714"/>
+</g></g>
+<g id="bass-fiddle">
+<path d="M502 486V500" stroke="#F6EBD6" stroke-width="6"/>
+<path d="M502 262C532 262 554 280 554 308C554 330 540 338 540 352C540 368 568 380 568 424C568 468 538 486 502 486C466 486 436 468 436 424C436 380 464 368 464 352C464 338 450 330 450 308C450 280 472 262 502 262Z" fill="#F2B632"/>
+<path d="M472 372q-10 18 2 40M532 372q10 18-2 40" fill="none" stroke="#1B1714" stroke-width="5" stroke-linecap="round"/>
+<path d="M494 96h16l4 236h-24z" fill="#1B1714"/><circle cx="502" cy="86" r="14" fill="#1B1714"/>
+<rect x="482" y="404" width="40" height="7" fill="#1B1714"/>
+<path id="bass-string" fill="none" stroke="#F6EBD6" stroke-width="3"/><path d="M499 100V440" stroke="#F6EBD6" stroke-width="1.5"/>
+</g>
+<g class="sleeve" stroke="#F6EBD6"><path id="bass-armA"/><path id="bass-armB"/></g>
+<circle id="bass-handA" r="14" fill="#F0B98D"/><circle id="bass-handB" r="14" fill="#F0B98D"/>
+</g>
+
+<g id="drums" class="player">
+<path d="M600 262V490M905 320V490M830 380V490M625 440V490M876 208V490" stroke="#1B1714" stroke-width="7"/>
+<g id="drums-body">
+<path d="M684 220Q740 190 796 220L812 400H668Z" fill="#E8502F"/>
+<rect x="725" y="174" width="30" height="34" fill="#F6D3B3"/>
+<g id="drums-head">
+<circle cx="740" cy="144" r="42" fill="#F6D3B3"/>
+<path d="M696 150Q688 92 740 94Q792 92 784 150L772 126Q740 134 708 126Z" fill="#F2B632"/>
+<g fill="none" stroke="#1B1714" stroke-width="4"><circle cx="724" cy="146" r="12"/><circle cx="756" cy="146" r="12"/><path d="M736 146h8M729 169q11 8 22 0" stroke-linecap="round"/></g>
+</g></g>
+<path d="M578 384h96v64h-96z" fill="#F2B632"/><rect id="tom" x="572" y="376" width="108" height="11" fill="#F6EBD6"/>
+<g id="kick"><circle cx="740" cy="416" r="78" fill="#F2B632"/><circle cx="740" cy="416" r="64" fill="#F6EBD6"/><circle cx="740" cy="416" r="24" fill="#1D3A5F"/></g>
+<path d="M786 366h92v36h-92z" fill="#185A62"/><rect id="snare" x="780" y="358" width="104" height="11" fill="#F6EBD6"/>
+<path id="crash" d="M820 212Q876 190 932 212Z" fill="#D99A1E"/>
+<path id="hat" d="M848 316Q905 296 962 316Z" fill="#F2B632"/><path d="M848 322Q905 338 962 322Z" fill="#F2B632"/>
+<path id="ride" d="M524 266Q582 252 588 246H612Q618 252 676 266Z" fill="#F2B632"/>
+<g class="sleeve" stroke="#E8502F"><path id="drums-armA"/><path id="drums-armB"/></g>
+<g stroke="#F6EBD6" stroke-width="7" stroke-linecap="round"><path id="stickA"/><path id="stickB"/></g>
+<g stroke="#F6EBD6" stroke-width="2.5" stroke-linecap="round"><path id="brushA"/><path id="brushB"/></g>
+<circle id="drums-handA" r="14" fill="#F6D3B3"/><circle id="drums-handB" r="14" fill="#F6D3B3"/>
+</g>
+
+<g id="sax" class="player">
+<path d="M1034 370L1010 480M1072 370L1098 480" stroke="#1B1714" stroke-width="36"/>
+<path d="M988 490h40M1084 490h40" stroke="#F6EBD6" stroke-width="14" stroke-linecap="round"/>
+<g id="sax-body">
+<path d="M998 218Q1052 190 1106 218L1100 392H1004Z" fill="#8CCBB0"/>
+<path d="M1030 204L1052 300L1074 204Z" fill="#F6EBD6"/><path d="M1052 208l-8 14 8 62 8-62z" fill="#E8502F"/>
+<rect x="1037" y="168" width="30" height="38" fill="#5B2F1D"/>
+<g id="sax-head">
+<circle cx="1052" cy="138" r="40" fill="#5B2F1D"/>
+<circle id="cheekA" cx="1030" cy="156" r="12" fill="#5B2F1D"/><circle id="cheekB" cx="1074" cy="156" r="12" fill="#5B2F1D"/>
+<path d="M1019 114L1024 78Q1052 88 1080 78L1085 114ZM1000 112h104v11h-104z" fill="#1B1714"/><path d="M1020 104h64l1 9h-66z" fill="#E8502F"/>
+<path d="M1029 142q8 6 16 0M1059 142q8 6 16 0" fill="none" stroke="#F6EBD6" stroke-width="4" stroke-linecap="round"/>
+</g></g>
+<g id="horn">
+<path d="M1020 402Q1012 446 978 446Q946 446 944 408L936 344" fill="none" stroke="#F2B632" stroke-width="34"/>
+<path d="M914 322H962L954 392H928Z" fill="#F2B632"/><ellipse cx="938" cy="322" rx="33" ry="11" fill="#F2B632"/><ellipse cx="938" cy="321" rx="25" ry="7" fill="#7A4A1E"/>
+<path d="M1027 196L1041 197L1037 410H1003Z" fill="#F2B632"/>
+<path d="M1034 200Q1036 172 1050 168" fill="none" stroke="#F2B632" stroke-width="10"/><path d="M1043 170L1056 163" stroke="#1B1714" stroke-width="11" stroke-linecap="round"/>
+<path d="M1036 214V388" stroke="#7A4A1E" stroke-width="3"/>
+<g id="pads" fill="#F6EBD6"><circle cx="1028" cy="226" r="6"/><circle cx="1027" cy="246" r="6"/><circle cx="1026" cy="266" r="6"/><circle cx="1023" cy="310" r="7"/><circle cx="1022" cy="332" r="7"/><circle cx="1021" cy="354" r="7"/></g>
+</g>
+<g class="sleeve" stroke="#8CCBB0"><path id="sax-armA"/><path id="sax-armB"/></g>
+<circle id="sax-handA" r="14" fill="#5B2F1D"/><circle id="sax-handB" r="14" fill="#5B2F1D"/>
+</g>
+</svg>
+<p id="status" role="status"></p>
+</main>
+<footer>
+<button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5l11 7-11 7z"/></svg></button>
+<div id="song">
+<div id="song-head"><h2 id="title"></h2><button type="button" id="save-audio"></button></div>
+<div id="sections" role="group" aria-label="Sections of the song"></div>
+</div>
+<div id="players" role="group" aria-label="Who is playing"></div>
+</footer>
+</body>
+</html>

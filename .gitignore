@@ -1,0 +1,8 @@
+# Where the site is hosted: stays on this computer
+.deploy.env
+.env*
+
+# Local tools
+.DS_Store
+node_modules/
+*.log
