@@ -6,7 +6,7 @@ A paper jazz quartet that plays in your browser. There are no recordings: the pi
 
 [![The band playing Kite Weather: grand piano, upright bass, drums and tenor sax, with a poster for each song above them](docs/band.gif)](https://theband.pancarneiro.com/kite-weather)
 
-This is not a looping animation. The notes that make the sound also move the players, so when a key goes down, a cymbal swings or a finger lands on the sax, that is the note you hear.
+On the site, the musicians really play what you hear. The notes that make the sound also move them, so when a key goes down, a cymbal swings or a finger lands on the sax, that is the note you hear.
 
 ## The songs
 
