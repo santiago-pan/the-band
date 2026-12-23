@@ -48,7 +48,7 @@ Run the tests with `npm test`. They check the music as well as the code: that ev
 A song is a small file of chords, playing styles and a melody. The band arranges it into one timeline of notes, and that timeline drives both the sound and the drawing.
 
 ```mermaid
-flowchart LR
+flowchart TB
   song["Song<br>chords, styles, melody"] --> arrange["Arrange<br>who plays what"]
   arrange --> perform["Perform<br>timing, accents, breath"]
   perform --> timeline(["Timeline"])
